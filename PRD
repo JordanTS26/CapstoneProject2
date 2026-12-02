@@ -1,0 +1,849 @@
+# Product Requirements Document: Apex Hunters Web Shop
+
+| | |
+|---|---|
+| **Product Name** | Apex Hunters Web Shop |
+| **Document Version** | 1.0 (Draft) |
+| **Date** | December 1, 2026 |
+| **Tech Stack** | Python / Flask |
+| **Status** | Draft for review |
+| **Owner** | Product Lead (TBD) |
+
+---
+
+## Table of Contents
+
+1. [Overview](#1-overview)
+2. [Goals and Success Metrics](#2-goals-and-success-metrics)
+3. [Target Users and Personas](#3-target-users-and-personas)
+4. [Scope](#4-scope)
+5. [User Stories](#5-user-stories)
+6. [Functional Requirements](#6-functional-requirements)
+7. [User Experience and Usability Requirements](#7-user-experience-and-usability-requirements)
+8. [Technical Architecture (Flask)](#8-technical-architecture-flask)
+9. [Data Model](#9-data-model)
+10. [API and Route Specification](#10-api-and-route-specification)
+11. [Security, Privacy, and Compliance](#11-security-privacy-and-compliance)
+12. [Non-Functional Requirements](#12-non-functional-requirements)
+13. [Analytics and Reporting](#13-analytics-and-reporting)
+14. [Release Plan and Milestones](#14-release-plan-and-milestones)
+15. [Risks and Mitigations](#15-risks-and-mitigations)
+16. [Assumptions, Dependencies, and Open Questions](#16-assumptions-dependencies-and-open-questions)
+17. [Appendix](#17-appendix)
+
+---
+
+## 1. Overview
+
+### 1.1 Product Summary
+
+Apex Hunters Web Shop is an online storefront where players can buy in-game items, skins, and bundled packs at a lower price than the in-game store, and can also post their own items for sale to other players through a peer-to-peer marketplace. The application is built with Flask and designed to be interactive, fast, and easy to use for both new and experienced players.
+
+### 1.2 Problem Statement
+
+In-game stores are expensive, limited in payment options, and offer little flexibility. Players who want to buy, compare, or trade items have to work within the in-game UI, which is often slow and doesn't support browsing, searching, or peer-to-peer selling well. There is no single, friendly place to discover deals and trade.
+
+### 1.3 Proposed Solution
+
+A web-based shop with two pillars:
+
+1. **Official Store:** Items, skins, and packs sold directly at a discount versus in-game prices.
+2. **Player Marketplace:** Authenticated users can list their own items for sale and purchase from others, with escrow-style protection and ratings.
+
+Both pillars share one account, one cart, one wallet/checkout flow, and one order history.
+
+### 1.4 Value Proposition
+
+- **Cheaper:** Guaranteed lower prices than in-game equivalents, with a visible savings badge.
+- **Easier:** Powerful search and filters, clear item previews, and a streamlined three-step checkout.
+- **Interactive:** Live price updates, wishlists, notifications, item previews, and real-time marketplace activity.
+- **Trusted:** Secure payments, buyer protection, and transparent seller ratings.
+
+---
+
+## 2. Goals and Success Metrics
+
+### 2.1 Business Goals
+
+| # | Goal | Description |
+|---|------|-------------|
+| G1 | Drive revenue | Establish a profitable official store with healthy margins despite discounted pricing |
+| G2 | Build a marketplace | Create a liquid player-to-player market that earns transaction fees |
+| G3 | Retain users | Encourage repeat visits through wishlists, deals, and notifications |
+| G4 | Reduce support load | Self-service flows for orders, refunds, and disputes |
+
+### 2.2 User Goals
+
+- Find the item or skin I want quickly.
+- Know I am getting a better price than in game.
+- Buy with confidence and receive my items promptly.
+- List an item for sale in under two minutes.
+
+### 2.3 Success Metrics (KPIs)
+
+| Metric | Target (first 6 months post-launch) |
+|--------|-------------------------------------|
+| Registered users | 25,000 |
+| Visitor-to-registered conversion | 8% |
+| Checkout conversion rate (cart to paid order) | 55% |
+| Cart abandonment rate | Below 45% |
+| Average order value (AOV) | $18 |
+| Marketplace listings created per week | 1,500 |
+| Marketplace listing sell-through rate (within 14 days) | 35% |
+| Repeat purchase rate (30-day) | 30% |
+| Page load time (p75, Largest Contentful Paint) | Under 2.5 seconds |
+| Support tickets per 1,000 orders | Under 15 |
+| Order fulfillment success rate | 99%+ |
+| Customer satisfaction (post-purchase CSAT) | 4.5 / 5 |
+
+---
+
+## 3. Target Users and Personas
+
+### 3.1 Persona 1: "Budget Bailey" (Value-Seeking Buyer)
+
+- **Age:** 16–24, student or part-time worker
+- **Behavior:** Compares prices, waits for sales, hates overpaying
+- **Needs:** Clear savings versus in-game price, low-cost bundles, wishlist alerts
+- **Pain point:** In-game prices are too high
+
+### 3.2 Persona 2: "Collector Casey" (Skin and Rarity Enthusiast)
+
+- **Age:** 18–35
+- **Behavior:** Hunts rare skins, tracks limited-time items, trades often
+- **Needs:** Rarity filters, price history, marketplace access, notifications for new listings
+- **Pain point:** Hard to find specific rare items
+
+### 3.3 Persona 3: "Trader Taylor" (Seller / Power User)
+
+- **Age:** 20–40
+- **Behavior:** Buys low, sells high, lists many items
+- **Needs:** Fast bulk listing tools, seller dashboard, sales analytics, quick payouts
+- **Pain point:** Clunky or untrusted third-party trading sites
+
+### 3.4 Persona 4: "Newcomer Nico" (First-Time Visitor)
+
+- **Age:** 13–30 (see age and compliance notes in Section 11)
+- **Behavior:** New to the shop, needs reassurance
+- **Needs:** Simple onboarding, clear explanations, guest browsing
+- **Pain point:** Fear of scams and confusing interfaces
+
+### 3.5 Internal Roles
+
+| Role | Description |
+|------|-------------|
+| **Admin** | Full access: catalog, users, orders, refunds, disputes, configuration |
+| **Moderator** | Reviews flagged listings, handles reports and disputes |
+| **Support Agent** | Views orders and users, issues refunds within limits |
+
+---
+
+## 4. Scope
+
+### 4.1 In Scope (MVP + Phase 2)
+
+- User registration, login, and profile management
+- Official store catalog (items, skins, packs) with search, filters, and sorting
+- Item detail pages with previews and price comparison against in-game price
+- Shopping cart and checkout
+- Payment processing and order management
+- Item delivery mechanism (see 6.7)
+- Player marketplace: create, edit, cancel listings; purchase listings
+- Wallet / seller balance and payouts
+- Wishlist and price-drop notifications
+- Ratings and reviews (items and sellers)
+- Admin and moderation dashboard
+- Email notifications and in-app notification center
+- Responsive design (mobile, tablet, desktop)
+
+### 4.2 Out of Scope (for initial releases)
+
+- Native mobile apps
+- Auction-style bidding (consider for a future phase)
+- In-game real-time integration beyond item delivery
+- Cryptocurrency payments
+- Multi-language support (English only at launch; i18n-ready architecture)
+- Gifting between users (Phase 3 candidate)
+
+### 4.3 Future Considerations
+
+- Auctions and offers/counter-offers
+- Subscription or loyalty tier ("Hunter Pass") for extra discounts
+- Gifting and wish lists shared with friends
+- Referral program
+- Public API for community tools
+
+---
+
+## 5. User Stories
+
+### 5.1 Account and Onboarding
+
+| ID | Story | Priority |
+|----|-------|----------|
+| US-01 | As a visitor, I want to browse the store without signing in so I can explore before committing. | Must |
+| US-02 | As a visitor, I want to sign up with email/password or a social login so I can start quickly. | Must |
+| US-03 | As a user, I want to link my game account/ID so purchased items are delivered to the right place. | Must |
+| US-04 | As a user, I want to reset my password by email if I forget it. | Must |
+| US-05 | As a user, I want to enable two-factor authentication to protect my account. | Should |
+
+### 5.2 Browsing and Discovery
+
+| ID | Story | Priority |
+|----|-------|----------|
+| US-10 | As a shopper, I want to search by name and see suggestions as I type. | Must |
+| US-11 | As a shopper, I want to filter by type, rarity, price range, character/hunter, and season. | Must |
+| US-12 | As a shopper, I want to sort by price, popularity, newest, and biggest savings. | Must |
+| US-13 | As a shopper, I want to see how much I save compared to the in-game price. | Must |
+| US-14 | As a shopper, I want a preview image/gallery (and 3D or video preview where available) of each skin. | Should |
+| US-15 | As a shopper, I want to see price history for marketplace items. | Could |
+
+### 5.3 Buying
+
+| ID | Story | Priority |
+|----|-------|----------|
+| US-20 | As a buyer, I want to add items to a cart and adjust quantities without a page reload. | Must |
+| US-21 | As a buyer, I want a short, clear checkout with saved payment methods. | Must |
+| US-22 | As a buyer, I want order confirmation and delivery status updates. | Must |
+| US-23 | As a buyer, I want to apply a promo code. | Should |
+| US-24 | As a buyer, I want to request a refund or open a dispute if something goes wrong. | Must |
+
+### 5.4 Selling
+
+| ID | Story | Priority |
+|----|-------|----------|
+| US-30 | As a seller, I want to list an item with a price, description, and images in a simple form. | Must |
+| US-31 | As a seller, I want price guidance (suggested price range from recent sales). | Should |
+| US-32 | As a seller, I want to edit or cancel an active listing. | Must |
+| US-33 | As a seller, I want to see my sales, earnings, and pending payouts. | Must |
+| US-34 | As a seller, I want to withdraw my earnings to my bank/PayPal. | Must |
+| US-35 | As a seller, I want to bulk-list multiple items at once. | Could |
+
+### 5.5 Engagement
+
+| ID | Story | Priority |
+|----|-------|----------|
+| US-40 | As a user, I want to wishlist items and be alerted when the price drops. | Should |
+| US-41 | As a buyer, I want to rate and review items and sellers after purchase. | Should |
+| US-42 | As a user, I want a notification center for orders, sales, and price alerts. | Should |
+
+### 5.6 Admin and Moderation
+
+| ID | Story | Priority |
+|----|-------|----------|
+| US-50 | As an admin, I want to create and manage products, packs, and prices. | Must |
+| US-51 | As an admin, I want to schedule sales and promotions. | Should |
+| US-52 | As a moderator, I want to review reported listings and users. | Must |
+| US-53 | As a support agent, I want to view order history and issue refunds. | Must |
+
+---
+
+## 6. Functional Requirements
+
+### 6.1 Authentication and Account Management
+
+| ID | Requirement |
+|----|-------------|
+| FR-1.1 | Users can register with email and password (min 10 characters, strength meter shown). |
+| FR-1.2 | Email verification required before purchasing or listing. |
+| FR-1.3 | Optional social login (Google, Discord). Discord is recommended given the gaming audience. |
+| FR-1.4 | Password reset via time-limited, single-use token sent by email. |
+| FR-1.5 | Optional TOTP-based two-factor authentication (2FA). |
+| FR-1.6 | Profile page: display name, avatar, linked game ID, saved addresses/payment preferences, notification settings. |
+| FR-1.7 | Users can view active sessions and log out of all devices. |
+| FR-1.8 | Account deletion/export request supported (see Section 11). |
+
+### 6.2 Official Store Catalog
+
+| ID | Requirement |
+|----|-------------|
+| FR-2.1 | Product types: **Item**, **Skin**, **Pack/Bundle**. |
+| FR-2.2 | Each product has: name, description, type, rarity, hunter/character (if applicable), season/collection, images, in-game price, shop price, stock mode (unlimited/limited), status (active/hidden/scheduled). |
+| FR-2.3 | System calculates and displays **savings** (amount and percentage) versus the in-game price. |
+| FR-2.4 | Packs show contents and individual-item value versus bundle price. |
+| FR-2.5 | Catalog supports pagination (or infinite scroll with URL state) and returns results in under 500 ms (p95). |
+| FR-2.6 | Featured, trending, new arrival, and limited-time sections on the home page. |
+| FR-2.7 | Limited-time offers show a countdown timer. |
+
+### 6.3 Search, Filter, and Sort
+
+| ID | Requirement |
+|----|-------------|
+| FR-3.1 | Search bar with autocomplete (debounced, shows top 5–8 suggestions with thumbnails). |
+| FR-3.2 | Filters: type, rarity, price range slider, hunter/character, season, official vs. marketplace, on sale, in stock. |
+| FR-3.3 | Sort: relevance, price (low/high), newest, popularity, biggest savings. |
+| FR-3.4 | Filter state is reflected in the URL so results can be shared and bookmarked. |
+| FR-3.5 | Results update without a full page reload (AJAX/HTMX), with a clear "no results" state offering suggestions. |
+| FR-3.6 | Active filters shown as removable chips with a "Clear all" control. |
+
+### 6.4 Product Detail Page
+
+| ID | Requirement |
+|----|-------------|
+| FR-4.1 | Image gallery with zoom; video or 3D preview where assets exist. |
+| FR-4.2 | Prominent "You save $X (Y%) vs. in-game" badge. |
+| FR-4.3 | Rarity indicator, collection info, and related items. |
+| FR-4.4 | For official items: "Add to Cart" and "Buy Now" buttons. |
+| FR-4.5 | For items with marketplace listings: lowest price, number of listings, and a table of listings sorted by price with seller rating. |
+| FR-4.6 | Wishlist (heart) toggle and "Notify me on price drop" option. |
+| FR-4.7 | Reviews and ratings section. |
+| FR-4.8 | Clear delivery information ("Delivered to your game account within X minutes"). |
+
+### 6.5 Cart and Checkout
+
+| ID | Requirement |
+|----|-------------|
+| FR-5.1 | Persistent cart for logged-in users (stored server-side); guest cart stored in session and merged on login. |
+| FR-5.2 | Mini-cart drawer updates instantly when items are added (no full reload). |
+| FR-5.3 | Cart supports quantity changes, removal, and promo codes, with live total recalculation. |
+| FR-5.4 | Checkout in no more than three steps: (1) Review, (2) Delivery details/game ID, (3) Payment. |
+| FR-5.5 | Payment methods at launch: credit/debit card, PayPal, Apple Pay/Google Pay (via a payment processor such as Stripe). Site wallet balance can be applied. |
+| FR-5.6 | Taxes calculated automatically where required. |
+| FR-5.7 | Price and availability re-validated at the moment of payment; user informed clearly if anything changed. |
+| FR-5.8 | Order confirmation page and confirmation email with order number. |
+| FR-5.9 | Mixed carts (official + marketplace items) supported; orders split by seller for fulfillment and payout purposes while the buyer sees a single checkout. |
+
+### 6.6 Player Marketplace (Posting and Buying)
+
+| ID | Requirement |
+|----|-------------|
+| FR-6.1 | Verified users (email verified, game account linked) can create listings. |
+| FR-6.2 | Listing form fields: item (selected from the catalog or inventory import), condition/details, price, quantity, optional description, delivery method. |
+| FR-6.3 | **Price guidance:** displays the lowest current listing, recent average sale price, and official shop price; warns if the price is above the official shop price. |
+| FR-6.4 | Listings can be edited, paused, or cancelled until purchased. |
+| FR-6.5 | Listings enter `active` state after automated checks (prohibited content, price sanity, seller limits); high-risk listings go to a moderation queue. |
+| FR-6.6 | **Escrow flow:** buyer pays platform, funds are held until delivery is confirmed (or auto-confirmed after a defined window), then released to the seller minus the platform fee. |
+| FR-6.7 | Platform fee configurable by admin (default proposal: 8–10% of sale price). Fee is shown to the seller before publishing. |
+| FR-6.8 | Seller delivery confirmation steps and a countdown for delivery SLA (e.g., 24 hours); non-delivery auto-refunds the buyer. |
+| FR-6.9 | Buyer can confirm receipt, report a problem, or open a dispute. |
+| FR-6.10 | Seller profile page showing rating, number of sales, member since, and active listings. |
+| FR-6.11 | New sellers have listing and payout limits until they build a track record. |
+| FR-6.12 | Report-listing and report-user functions on every listing and profile. |
+
+### 6.7 Item Delivery and Fulfillment
+
+> **Dependency:** The delivery method depends on what the game publisher supports (see Open Questions, Section 16). Options below should be evaluated early.
+
+| Option | Description | Notes |
+|--------|-------------|-------|
+| **A. Redeemable codes** | Shop issues codes the player redeems in-game. | Simplest; requires a code supply or generation agreement. |
+| **B. Publisher/partner API** | Shop calls an official API to grant items to a linked account. | Best UX; requires a partnership. |
+| **C. Manual/peer trade** | Marketplace seller delivers in game; buyer confirms. | Needed for marketplace; relies on escrow and disputes. |
+
+| ID | Requirement |
+|----|-------------|
+| FR-7.1 | Order statuses: `Pending Payment`, `Paid`, `Processing`, `Delivered`, `Completed`, `Cancelled`, `Refunded`, `Disputed`. |
+| FR-7.2 | Delivery status visible on the order detail page and updated in real time (polling or server-sent events). |
+| FR-7.3 | Automated retries for failed deliveries; alert admins after a configurable number of failures. |
+| FR-7.4 | Redeemable codes stored encrypted and revealed only to the purchaser. |
+
+### 6.8 Wallet, Payouts, and Refunds
+
+| ID | Requirement |
+|----|-------------|
+| FR-8.1 | Each user has a wallet balance (credit from refunds, seller earnings, promos). |
+| FR-8.2 | Sellers can withdraw to bank/PayPal via a payout provider (e.g., Stripe Connect), subject to KYC requirements. |
+| FR-8.3 | Minimum payout threshold (default proposal: $10) and a clear payout schedule. |
+| FR-8.4 | Full ledger of wallet transactions visible to the user. |
+| FR-8.5 | Refund policy engine: official items refundable if undelivered or defective; marketplace items refundable under dispute rules. Refunds return to the original payment method or the wallet, based on user choice where allowed. |
+
+### 6.9 Wishlist, Alerts, and Notifications
+
+| ID | Requirement |
+|----|-------------|
+| FR-9.1 | Wishlist with sort and share options. |
+| FR-9.2 | Price-drop and back-in-stock alerts by email and in-app. |
+| FR-9.3 | Notification center with unread badge: orders, sales, messages, alerts, system notices. |
+| FR-9.4 | Users can control notification preferences per category and channel. |
+
+### 6.10 Reviews and Ratings
+
+| ID | Requirement |
+|----|-------------|
+| FR-10.1 | Only verified purchasers can review items; buyers can rate sellers after completed marketplace orders. |
+| FR-10.2 | 1–5 star rating with optional text; reviews can be reported. |
+| FR-10.3 | Seller score is a weighted average with recency and volume considered. |
+
+### 6.11 Admin and Moderation Dashboard
+
+| ID | Requirement |
+|----|-------------|
+| FR-11.1 | CRUD for products, packs, categories, rarities, and collections, with bulk import via CSV. |
+| FR-11.2 | Pricing tools: set shop price, view in-game price, track the savings percentage; alert if the discount falls below a configured minimum. |
+| FR-11.3 | Promotion manager: scheduled sales, promo codes (percentage/fixed, usage limits, expiry). |
+| FR-11.4 | Order management: search, filter, view, refund, resend delivery. |
+| FR-11.5 | Moderation queue for flagged listings, reviews, and users with action history. |
+| FR-11.6 | User management: view, suspend, ban, adjust limits. |
+| FR-11.7 | Dispute resolution workflow with evidence upload and decision logging. |
+| FR-11.8 | Role-based access control (Admin, Moderator, Support Agent). |
+| FR-11.9 | Audit log for all admin actions. |
+
+### 6.12 Support and Help
+
+| ID | Requirement |
+|----|-------------|
+| FR-12.1 | Searchable FAQ and help center. |
+| FR-12.2 | Contact form with order lookup and ticket tracking. |
+| FR-12.3 | Contextual help tooltips in key flows (listing, checkout). |
+
+---
+
+## 7. User Experience and Usability Requirements
+
+User-friendliness is a core requirement. The following principles and specifics apply across the product.
+
+### 7.1 Design Principles
+
+1. **Clarity first:** Every screen has one primary action. Prices, fees, and savings are never hidden.
+2. **Speed:** Interactions feel instant; use optimistic UI and loading skeletons.
+3. **Trust:** Show security cues, seller ratings, and buyer protection throughout.
+4. **Forgiveness:** Undo where possible (remove from cart, cancel listing), confirm destructive actions.
+5. **Consistency:** Shared components, spacing, and terminology across the app.
+
+### 7.2 Key Usability Requirements
+
+| ID | Requirement |
+|----|-------------|
+| UX-1 | Guest browsing with no sign-up wall; sign-up prompted only at checkout or listing. |
+| UX-2 | Checkout completes in 3 steps or fewer; progress indicator shown. |
+| UX-3 | Listing creation completes in under 2 minutes with a guided form and live preview. |
+| UX-4 | Inline form validation with specific, friendly error messages (no generic "Error"). |
+| UX-5 | Persistent savings badge and "Compare with in-game price" display on all product cards. |
+| UX-6 | Mobile-first responsive layout; all tap targets at least 44x44 px. |
+| UX-7 | Dark mode (default) and light mode toggle, matching typical gamer preferences. |
+| UX-8 | First-time user onboarding: short tour (skippable) explaining Store vs. Marketplace and linking a game account. |
+| UX-9 | Empty states with helpful guidance and calls to action (empty cart, no listings, no results). |
+| UX-10 | Clear microcopy explaining fees, escrow, delivery times, and refund rules in plain language. |
+| UX-11 | Keyboard navigation and visible focus states throughout. |
+| UX-12 | Toast notifications for non-blocking confirmations (e.g., "Added to cart"). |
+
+### 7.3 Interactivity Requirements
+
+| Feature | Behavior |
+|---------|----------|
+| Live search | Suggestions as the user types (debounced ~250 ms) |
+| Filter and sort | Updates results in place without page reload; URL updated |
+| Cart | Mini-cart slide-out updates instantly; quantity edits recalculate totals live |
+| Wishlist | One-click heart toggle with instant visual feedback |
+| Countdown timers | Live timers for limited-time offers |
+| Marketplace activity | Live updates of new listings/price changes on item pages (SSE or polling every 15–30 s) |
+| Order tracking | Status timeline updates live |
+| Listing form | Live preview card and price-guidance panel update as the seller types |
+| Notifications | Real-time badge updates |
+
+### 7.4 Accessibility
+
+- Target **WCAG 2.2 Level AA** compliance.
+- Semantic HTML, ARIA labels where needed, sufficient color contrast (including rarity colors; never use color alone to convey rarity).
+- All images have alt text; forms have associated labels.
+- Respect `prefers-reduced-motion`.
+- Screen reader testing on critical flows (browse, checkout, list item).
+
+### 7.5 Key Screens (Wireframe Inventory)
+
+| # | Screen | Primary Purpose |
+|---|--------|-----------------|
+| 1 | Home | Featured deals, categories, trending, limited-time offers |
+| 2 | Store / Browse | Search, filter, sort, product grid |
+| 3 | Product Detail | Preview, savings, add to cart, marketplace listings |
+| 4 | Cart / Mini-cart | Review items and totals |
+| 5 | Checkout (3 steps) | Review, delivery details, payment |
+| 6 | Order Confirmation | Summary, delivery status |
+| 7 | Marketplace Browse | Listings with seller info and quick buy |
+| 8 | Create/Edit Listing | Guided form with preview and price guidance |
+| 9 | Seller Dashboard | Active listings, sales, earnings, payouts |
+| 10 | My Orders / Order Detail | History, status timeline, support actions |
+| 11 | Wishlist | Saved items and alerts |
+| 12 | Wallet | Balance, ledger, withdraw |
+| 13 | Profile / Settings | Account, security, notifications, linked game ID |
+| 14 | Notification Center | All notifications |
+| 15 | Help Center / Contact | FAQ, ticket creation |
+| 16 | Admin Dashboard | Catalog, orders, users, moderation, promotions |
+
+### 7.6 Core User Flows
+
+**Buying an official item**
+`Home → Search/Browse → Product Detail → Add to Cart → Checkout (Review → Delivery Details → Payment) → Confirmation → Delivery`
+
+**Posting an item for sale**
+`Seller Dashboard → Create Listing → Select Item → Set Price (guidance shown) → Review Fees → Publish → (Moderation check if needed) → Active → Sale → Deliver → Confirmation → Payout`
+
+**Buying from the marketplace**
+`Product Detail → Marketplace Listings → Select Listing → Add to Cart/Buy Now → Checkout → Escrow Hold → Seller Delivers → Buyer Confirms → Funds Released`
+
+---
+
+## 8. Technical Architecture (Flask)
+
+### 8.1 Recommended Stack
+
+| Layer | Technology | Notes |
+|-------|-----------|-------|
+| Backend framework | **Flask** (Python 3.12+) | Application factory pattern with Blueprints |
+| ORM | SQLAlchemy + Flask-SQLAlchemy | Migrations via Alembic / Flask-Migrate |
+| Database | PostgreSQL | SQLite for local development only |
+| Cache / queue broker | Redis | Caching, rate limiting, sessions, Celery broker |
+| Background jobs | Celery (or RQ) | Delivery, emails, price alerts, payout jobs |
+| Auth | Flask-Login + Flask-Security-Too (or Authlib for OAuth) | Password hashing with Argon2 or bcrypt |
+| Forms / validation | Flask-WTF + WTForms (and Marshmallow/Pydantic for API) | CSRF protection included |
+| Templating | Jinja2 | Server-rendered pages |
+| Interactivity | **HTMX + Alpine.js** (progressive enhancement), small vanilla JS modules | Keeps the stack Flask-centric while delivering dynamic UX |
+| Styling | Tailwind CSS (or Bootstrap 5) | Design tokens for dark/light themes |
+| Real-time updates | Server-Sent Events (SSE) or Flask-SocketIO | SSE preferred for simplicity |
+| Payments | Stripe (Checkout/Payment Intents) + Stripe Connect for seller payouts; PayPal optional | Never store raw card data |
+| Email | SendGrid / Amazon SES / Postmark | Transactional email templates |
+| File storage | S3-compatible object storage + CDN | Product images, avatars, dispute evidence |
+| Search | PostgreSQL full-text + trigram at launch; Meilisearch/Elasticsearch if needed | Revisit at scale |
+| Web server | Gunicorn behind Nginx | Containerized with Docker |
+| Hosting | AWS / GCP / Azure / Render | CI/CD with GitHub Actions |
+| Monitoring | Sentry, Prometheus/Grafana or Datadog, structured logging | |
+| Testing | pytest, pytest-flask, Playwright for end-to-end tests | |
+
+### 8.2 High-Level Architecture
+
+```
+                    ┌────────────────────┐
+   Browser  ───────▶│  CDN / Nginx / WAF │
+                    └─────────┬──────────┘
+                              │
+                    ┌─────────▼──────────┐
+                    │ Flask App (Gunicorn)│
+                    │  Blueprints:        │
+                    │  auth, store,       │
+                    │  marketplace, cart, │
+                    │  checkout, orders,  │
+                    │  wallet, admin, api │
+                    └───┬─────┬───────┬───┘
+                        │     │       │
+          ┌─────────────▼┐ ┌──▼────┐ ┌▼───────────────┐
+          │ PostgreSQL   │ │ Redis │ │ Object Storage │
+          └──────────────┘ └──┬────┘ └────────────────┘
+                              │
+                    ┌─────────▼──────────┐
+                    │ Celery Workers      │
+                    │ delivery, email,    │
+                    │ alerts, payouts     │
+                    └─────────┬──────────┘
+                              │
+        ┌──────────────┬──────▼───────┬────────────────┐
+        │ Stripe/PayPal│ Email Service│ Game/Partner API│
+        └──────────────┴──────────────┴────────────────┘
+```
+
+### 8.3 Suggested Project Structure
+
+```
+apex_hunters/
+├── app/
+│   ├── __init__.py            # application factory
+│   ├── config.py
+│   ├── extensions.py          # db, migrate, login, csrf, cache, limiter
+│   ├── models/                # user, product, listing, order, wallet, etc.
+│   ├── blueprints/
+│   │   ├── auth/
+│   │   ├── store/
+│   │   ├── marketplace/
+│   │   ├── cart/
+│   │   ├── checkout/
+│   │   ├── orders/
+│   │   ├── wallet/
+│   │   ├── notifications/
+│   │   ├── admin/
+│   │   └── api/
+│   ├── services/              # business logic (pricing, escrow, delivery, payments)
+│   ├── tasks/                 # Celery tasks
+│   ├── templates/
+│   ├── static/
+│   └── utils/
+├── migrations/
+├── tests/
+├── docker-compose.yml
+├── Dockerfile
+├── requirements.txt
+└── README.md
+```
+
+### 8.4 Key Design Decisions
+
+- **Blueprints per domain** to keep the codebase modular.
+- **Service layer** for business logic (e.g., `EscrowService`, `PricingService`, `DeliveryService`) so routes stay thin and logic is testable.
+- **Server-rendered with HTMX** for fast, accessible, SEO-friendly pages with minimal JavaScript.
+- **Idempotent payment webhooks** with signature verification; order state transitions managed by a state machine.
+- **Money stored as integer minor units** (cents) with an ISO currency code, never as floats.
+- **Background jobs** for anything slow or external (delivery, emails, payouts).
+
+---
+
+## 9. Data Model
+
+### 9.1 Entity Overview
+
+| Entity | Key Fields |
+|--------|-----------|
+| **User** | id, email, password_hash, display_name, avatar_url, role, email_verified_at, twofa_secret, game_account_id, status, created_at |
+| **Product** | id, name, slug, type (item/skin/pack), rarity_id, hunter_id, collection_id, description, in_game_price_cents, shop_price_cents, currency, stock_mode, stock_qty, status, release_at, created_at |
+| **ProductImage** | id, product_id, url, alt_text, sort_order, media_type |
+| **PackItem** | id, pack_id, product_id, quantity |
+| **Rarity / Hunter / Collection** | id, name, color/icon, sort_order |
+| **Listing** | id, seller_id, product_id, price_cents, quantity, description, status (draft/pending_review/active/paused/sold/cancelled), created_at, expires_at |
+| **Cart / CartItem** | id, user_id/session_id, product_id or listing_id, quantity, price_snapshot_cents |
+| **Order** | id, buyer_id, status, subtotal_cents, discount_cents, tax_cents, total_cents, payment_id, created_at |
+| **OrderItem** | id, order_id, product_id/listing_id, seller_id (nullable), unit_price_cents, quantity, fee_cents, delivery_status |
+| **Payment** | id, order_id, provider, provider_ref, amount_cents, status |
+| **WalletAccount** | id, user_id, balance_cents, pending_cents |
+| **WalletTransaction** | id, wallet_id, type (credit/debit/escrow_hold/escrow_release/payout/refund), amount_cents, ref_type, ref_id, created_at |
+| **Payout** | id, seller_id, amount_cents, status, provider_ref |
+| **Delivery** | id, order_item_id, method, status, attempts, code_encrypted, delivered_at |
+| **Dispute** | id, order_item_id, opened_by, reason, status, resolution, resolved_by, evidence_urls |
+| **Review** | id, author_id, product_id/seller_id, rating, body, status |
+| **WishlistItem** | id, user_id, product_id, alert_price_cents |
+| **Notification** | id, user_id, type, payload, read_at, created_at |
+| **PromoCode** | id, code, discount_type, value, usage_limit, valid_from, valid_to |
+| **Report** | id, reporter_id, target_type, target_id, reason, status |
+| **AuditLog** | id, actor_id, action, target, metadata, created_at |
+
+### 9.2 Key Relationships
+
+- A **User** has many **Listings**, **Orders**, **Reviews**, and one **WalletAccount**.
+- A **Product** has many **Listings** (marketplace) and may belong to many **Packs** via **PackItem**.
+- An **Order** has many **OrderItems**; each **OrderItem** has one **Delivery** and optionally one **Dispute**.
+
+### 9.3 Order State Machine (simplified)
+
+```
+Pending Payment ──▶ Paid ──▶ Processing ──▶ Delivered ──▶ Completed
+       │              │            │             │
+       ▼              ▼            ▼             ▼
+   Cancelled       Refunded     Refunded      Disputed ──▶ Refunded / Completed
+```
+
+---
+
+## 10. API and Route Specification
+
+### 10.1 Main Web Routes (Server-Rendered)
+
+| Route | Method | Description |
+|-------|--------|-------------|
+| `/` | GET | Home page |
+| `/store` | GET | Browse/search/filter products |
+| `/store/<slug>` | GET | Product detail |
+| `/marketplace` | GET | Browse listings |
+| `/marketplace/listings/new` | GET/POST | Create listing |
+| `/marketplace/listings/<id>/edit` | GET/POST | Edit listing |
+| `/cart` | GET | View cart |
+| `/checkout` | GET/POST | Checkout flow |
+| `/orders` | GET | Order history |
+| `/orders/<id>` | GET | Order detail and tracking |
+| `/wallet` | GET | Wallet and payouts |
+| `/wishlist` | GET | Wishlist |
+| `/account` | GET/POST | Profile and settings |
+| `/login`, `/register`, `/logout`, `/reset-password` | GET/POST | Authentication |
+| `/help` | GET | Help center |
+| `/admin/*` | Various | Admin dashboard (RBAC protected) |
+
+### 10.2 JSON / HTMX Endpoints
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/search/suggest?q=` | GET | Autocomplete suggestions |
+| `/api/products` | GET | Filtered, paginated product list (also returns HTML fragments for HTMX) |
+| `/api/cart/items` | POST / PATCH / DELETE | Add, update, remove cart items |
+| `/api/wishlist/<product_id>` | POST / DELETE | Toggle wishlist |
+| `/api/listings` | POST / PATCH / DELETE | Manage listings |
+| `/api/listings/price-guidance?product_id=` | GET | Price suggestions for sellers |
+| `/api/orders/<id>/confirm-receipt` | POST | Buyer confirms delivery |
+| `/api/orders/<id>/dispute` | POST | Open dispute |
+| `/api/notifications` | GET / PATCH | List and mark as read |
+| `/api/stream` | GET (SSE) | Real-time updates (orders, notifications, listing changes) |
+| `/webhooks/stripe` | POST | Payment events (signature verified, idempotent) |
+
+### 10.3 Conventions
+
+- Consistent JSON error format: `{ "error": { "code": "...", "message": "...", "fields": {...} } }`
+- All state-changing endpoints require CSRF protection (web) or token auth (API) and are rate limited.
+- Pagination via `page` and `per_page` (max 60).
+
+---
+
+## 11. Security, Privacy, and Compliance
+
+### 11.1 Security Requirements
+
+| ID | Requirement |
+|----|-------------|
+| SEC-1 | HTTPS everywhere with HSTS; secure, HttpOnly, SameSite cookies. |
+| SEC-2 | Passwords hashed with Argon2id or bcrypt; breached-password checking. |
+| SEC-3 | CSRF protection on all forms; output escaping via Jinja2 autoescape to prevent XSS; strict Content Security Policy. |
+| SEC-4 | Parameterized queries via ORM to prevent SQL injection. |
+| SEC-5 | Rate limiting (Flask-Limiter) on login, registration, search, and checkout endpoints. |
+| SEC-6 | Payments handled by a PCI-compliant processor; the app never stores card numbers (SAQ-A scope). |
+| SEC-7 | Webhook signature verification and idempotency keys for all payment operations. |
+| SEC-8 | Redeemable codes and sensitive fields encrypted at rest. |
+| SEC-9 | Role-based access control with least privilege; all admin actions audit-logged. |
+| SEC-10 | File upload validation (type, size, content scanning) with storage outside the web root. |
+| SEC-11 | Fraud controls: velocity checks, device/IP signals, new-account limits, chargeback monitoring, and manual review thresholds. |
+| SEC-12 | Dependency scanning, secrets management (no secrets in code), and regular penetration testing before launch. |
+
+### 11.2 Privacy and Legal
+
+- **Privacy policy and Terms of Service** required at launch; marketplace-specific seller terms.
+- **GDPR / CCPA:** data export, deletion, cookie consent, and a data processing record.
+- **Age restrictions:** Many players are minors. Define a minimum age (suggested 13+ with parental consent where required, or 18+ for payments and selling) and implement an age gate; comply with COPPA if under-13 users are possible.
+- **Payments and KYC:** Seller payouts require identity verification handled via the payout provider; comply with applicable money transmission and tax reporting rules (e.g., 1099-K in the US).
+- **Consumer protection:** clear refund policy, price display including taxes where legally required, and digital goods withdrawal rules (e.g., EU).
+- **Intellectual property and publisher terms:** Selling in-game items and skins, and undercutting the publisher's store, may violate the game publisher's terms of service or IP rights. **Obtaining publisher authorization or a licensing/partnership agreement is a launch-blocking dependency** (see Risks).
+
+---
+
+## 12. Non-Functional Requirements
+
+| Category | Requirement |
+|----------|-------------|
+| **Performance** | p95 server response under 500 ms for catalog pages; LCP under 2.5 s (p75) on 4G mobile; checkout API calls under 800 ms |
+| **Scalability** | Support 5,000 concurrent users at launch and horizontal scaling of app and worker containers; load tested to 3x expected peak (e.g., during a limited-time sale) |
+| **Availability** | 99.9% monthly uptime; zero-downtime deployments; graceful degradation if search or notifications fail |
+| **Reliability** | Daily database backups with point-in-time recovery; RPO 15 minutes, RTO 1 hour |
+| **Browser support** | Latest two versions of Chrome, Firefox, Safari, Edge; iOS Safari and Android Chrome |
+| **Maintainability** | 80%+ unit test coverage on service layer; linting (ruff/black), type hints, CI checks on every pull request |
+| **Observability** | Centralized logs, error tracking, uptime checks, payment and delivery failure alerts |
+| **SEO** | Server-rendered pages, clean URLs, meta tags, structured data (Product schema), sitemap |
+| **Localization readiness** | Strings externalized (Flask-Babel); currency and timezone handling built in |
+
+---
+
+## 13. Analytics and Reporting
+
+### 13.1 Event Tracking (privacy-respecting, consent-based)
+
+`view_item`, `search`, `apply_filter`, `add_to_cart`, `begin_checkout`, `purchase`, `create_listing`, `listing_sold`, `wishlist_add`, `dispute_opened`, `signup`, `login`.
+
+### 13.2 Dashboards
+
+- **Business:** revenue, orders, AOV, conversion funnel, marketplace GMV and fee revenue, top products.
+- **Marketplace health:** active listings, sell-through, time to sell, dispute rate, seller response/delivery time.
+- **Operations:** delivery success rate and latency, refund rate, support volume, payment failures.
+- **UX:** search-no-result rate, checkout drop-off by step, form error rates.
+
+### 13.3 A/B Testing (Phase 2+)
+
+Test savings badge styles, checkout layout, and listing price-guidance variants.
+
+---
+
+## 14. Release Plan and Milestones
+
+### 14.1 Phases
+
+| Phase | Name | Scope | Target Duration |
+|-------|------|-------|-----------------|
+| **0** | Discovery | Publisher/legal review, delivery method decision, wireframes, design system | 3–4 weeks |
+| **1** | MVP: Official Store | Auth, catalog, search/filter, product pages, cart, checkout, payments, order management, delivery (chosen method), basic admin, email | 8–10 weeks |
+| **2** | Marketplace | Listings, escrow, seller dashboard, wallet and payouts, disputes, reviews, moderation tools | 8–10 weeks |
+| **3** | Engagement and Polish | Wishlist and alerts, notification center, real-time updates, promo engine, price history, 2FA, accessibility audit | 6 weeks |
+| **4** | Scale and Growth | Bulk listing tools, loyalty program, gifting, auctions evaluation, search upgrade | Ongoing |
+
+### 14.2 MVP Definition of Done
+
+- A new user can register, browse, buy an item at a discount, and receive it, end to end.
+- Savings versus in-game price is displayed accurately on all products.
+- Payments, refunds, and webhooks verified in staging with test cards.
+- Security review and load test passed.
+- Legal documents published; support workflow ready.
+
+### 14.3 Launch Checklist
+
+- [ ] Publisher authorization / legal sign-off
+- [ ] Payment provider live-mode approval
+- [ ] Penetration test remediated
+- [ ] Accessibility check on critical flows
+- [ ] Monitoring and alerting configured
+- [ ] Backup and restore tested
+- [ ] Support documentation and macros ready
+- [ ] Beta test with a closed group of players
+
+---
+
+## 15. Risks and Mitigations
+
+| # | Risk | Likelihood | Impact | Mitigation |
+|---|------|-----------|--------|------------|
+| R1 | Game publisher objects to third-party sales or marketplace (ToS/IP violation) | High | Critical | Seek formal partnership/authorization before launch; design delivery around sanctioned methods (codes/API); legal review |
+| R2 | No supported way to deliver items automatically | Medium | High | Decide delivery option in Phase 0; start with redeemable codes if available |
+| R3 | Fraud, stolen cards, and chargebacks | High | High | Radar/fraud tooling, velocity limits, new-user caps, delivery holds for risky orders |
+| R4 | Marketplace scams or non-delivery | Medium | High | Escrow, ratings, seller limits, dispute process, moderation |
+| R5 | Account takeover (gamers are frequent targets) | Medium | High | 2FA, login alerts, breached-password checks, rate limits |
+| R6 | Margins too thin because of deep discounts | Medium | Medium | Minimum margin rules in the admin pricing tool; marketplace fees; bundles |
+| R7 | Minors and legal compliance | Medium | High | Age gate, parental consent flows, legal counsel, restricted selling for under-18 |
+| R8 | Traffic spikes during sales or new season launches | Medium | Medium | Caching, autoscaling, queue-based fulfillment, load tests |
+| R9 | Low marketplace liquidity at launch | Medium | Medium | Seed with official stock, fee promotions for early sellers, price guidance |
+| R10 | Scope creep from interactivity goals | Medium | Medium | Use HTMX/SSE for interactivity; prioritize with MoSCoW in sprint planning |
+
+---
+
+## 16. Assumptions, Dependencies, and Open Questions
+
+### 16.1 Assumptions
+
+- "Apex Hunters" is an existing or upcoming game with an identifiable catalog of items, skins, and packs, and published in-game prices to compare against.
+- The shop can legally sell these goods at a discount (to be confirmed; see R1).
+- The primary market is the US at launch (USD), with English only.
+- Users play on accounts that can be identified by a game ID or username.
+
+### 16.2 Dependencies
+
+- Payment processor account (Stripe and/or PayPal) with marketplace/payout support.
+- Delivery integration or code supply from the publisher or an authorized partner.
+- Art assets and product images (licensed or provided by the publisher).
+- Legal counsel for ToS, privacy, and marketplace regulations.
+
+### 16.3 Open Questions
+
+| # | Question | Owner | Needed By |
+|---|----------|-------|-----------|
+| Q1 | Is there a licensing or partnership agreement with the game publisher? | Business / Legal | Phase 0 |
+| Q2 | How will items be delivered (codes, API, or manual trade)? | Product / Engineering | Phase 0 |
+| Q3 | How can the shop verify that a seller actually owns the item they list? | Product / Engineering | Phase 2 design |
+| Q4 | What is the platform fee for marketplace sales and the minimum shop discount versus in-game prices? | Business | Phase 1 |
+| Q5 | What countries and currencies will be supported at launch? | Business / Legal | Phase 1 |
+| Q6 | What is the minimum age for buying and selling? | Legal | Phase 0 |
+| Q7 | Will there be a branded in-shop wallet currency, or real currency only? | Product | Phase 1 |
+| Q8 | What budget is available for payments, fraud tooling, and hosting? | Business | Phase 0 |
+| Q9 | Should sellers be able to list items not in the official catalog? | Product | Phase 2 |
+
+---
+
+## 17. Appendix
+
+### 17.1 Glossary
+
+| Term | Definition |
+|------|------------|
+| **Skin** | Cosmetic item that changes a character's or weapon's appearance |
+| **Item** | A single in-game purchasable (cosmetic or functional, as defined by the game) |
+| **Pack / Bundle** | A collection of items sold together at a reduced price |
+| **Listing** | A player-created offer to sell an item on the marketplace |
+| **Escrow** | Holding buyer funds until delivery is confirmed |
+| **GMV** | Gross merchandise value: total value of goods sold |
+| **AOV** | Average order value |
+| **HTMX** | Library enabling dynamic, partial page updates via HTML attributes |
+| **SSE** | Server-Sent Events: one-way real-time updates from server to browser |
+
+### 17.2 Prioritization Summary (MoSCoW)
+
+| Priority | Features |
+|----------|----------|
+| **Must have** | Auth, catalog, search/filter, product pages with savings display, cart, checkout and payments, order tracking, delivery, admin catalog and orders, refunds, legal pages |
+| **Should have** | Marketplace listing and escrow, seller dashboard, wallet and payouts, wishlist and alerts, reviews, promo codes, notification center, dark/light mode |
+| **Could have** | Price history charts, bulk listing, live marketplace activity, 2FA (promote to Should if budget allows), social login |
+| **Won't have (now)** | Auctions, gifting, native apps, crypto, multi-language |
+
+### 17.3 Document History
+
+| Version | Date | Author | Changes |
+|---------|------|--------|---------|
+| 1.0 | 2026-12-01 | Product | Initial draft |
+
+---
+
+*End of document.*
