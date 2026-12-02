@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Apex Hunters – Buy. Sell. Save.</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#0b0816;--panel:#120e24;--panel2:#181233;--line:#2e2457;--txt:#f3effc;--mute:#a89fc9;--pri:#7a2cf5;--pri2:#9b5cff;--ok:#38d68b;--err:#ff6b8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f4f0ff;--panel:#fff;--panel2:#ece6ff;--line:#cfc3f3;--txt:#1b1238;--mute:#5e5486}}
+:root[data-theme="dark"]{color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;line-height:1.45}
+h1,h2,h3,.brand,.btn{font-family:Rajdhani,Inter,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{background:var(--pri);border:0;color:#fff;padding:.55rem 1.1rem;border-radius:8px;font-weight:700;font-size:1rem;letter-spacing:.02em;transition:.15s}
+.btn:hover{background:var(--pri2);transform:translateY(-1px)}
+.btn.ghost{background:transparent;border:1.5px solid var(--pri2);color:var(--txt)}
+.btn.ghost:hover{background:var(--pri)}
+:focus-visible{outline:2px solid var(--pri2);outline-offset:2px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:.7rem 1.5rem;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{font-size:1.7rem;font-weight:700;font-style:italic;color:var(--pri2);line-height:.9;text-decoration:none;display:flex;gap:.5rem;align-items:center}
+.brand span{color:var(--txt);display:block}
+nav{display:flex;gap:.3rem;flex-wrap:wrap}
+nav button{background:none;border:0;padding:.5rem .8rem;border-radius:8px;font-weight:600;font-size:.95rem}
+nav button:hover,nav button.on{background:var(--panel2)}
+.soon{font-size:.62rem;background:var(--pri);color:#fff;padding:1px 6px;border-radius:99px;margin-left:5px;vertical-align:middle}
+.sp{flex:1}
+.search{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;min-width:220px}
+.search input{background:none;border:0;color:var(--txt);padding:.55rem .8rem;flex:1;min-width:0;font:inherit;font-size:.9rem}
+.search input:focus{outline:none}.search:focus-within{border-color:var(--pri2)}
+.search button{background:none;border:0;padding:0 .7rem}
+.cartbtn{position:relative}
+.badge{position:absolute;top:-2px;right:-2px;background:var(--pri);color:#fff;font-size:.7rem;border-radius:99px;min-width:19px;height:19px;display:grid;place-items:center;font-weight:700}
+.hero{position:relative;min-height:340px;padding:3rem 2rem;display:flex;flex-direction:column;justify-content:center;overflow:hidden;
+background:radial-gradient(circle at 78% 40%,#7a2cf588,transparent 45%),radial-gradient(circle at 95% 90%,#c03bff55,transparent 40%),linear-gradient(120deg,#0d0820,#241047 70%,#160b30)}
+.hero h1{font-size:clamp(3rem,8vw,5.5rem);margin:0;line-height:.9;font-style:italic;font-weight:700;color:#fff}
+.hero h1 em{color:var(--pri2)}
+.tag{font-family:Rajdhani;font-size:2rem;font-style:italic;font-weight:700;margin:.6rem 0;color:#fff}.tag b{color:var(--pri2)}
+.hero p{max-width:30rem;margin:0 0 1.2rem;color:#e6def8}
+.stamp{position:absolute;right:2rem;top:2rem;transform:rotate(-12deg);font-family:Rajdhani;font-weight:700;font-style:italic;font-size:1.6rem;line-height:1;color:#fff;text-align:center;border-top:3px solid var(--pri2);padding-top:.4rem;text-shadow:0 0 12px var(--pri)}
+.perks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));background:var(--panel);border-bottom:1px solid var(--line)}
+.perk{display:flex;gap:.8rem;align-items:center;padding:1rem 1.5rem}
+.perk svg{flex:none;color:var(--pri2)}.perk b{display:block}.perk small{color:var(--mute)}
+main{display:grid;grid-template-columns:240px 1fr 290px;gap:1.2rem;padding:1.5rem;max-width:1500px;margin:auto}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1rem}
+.box h3{margin:0 0 .6rem;font-size:1.3rem}
+.cats button{display:flex;width:100%;justify-content:space-between;background:none;border:0;border-top:1px solid var(--line);padding:.65rem .3rem;font-size:.92rem;border-radius:0}
+.cats button:hover,.cats button.on{color:var(--pri2);background:var(--panel2)}
+.seller{margin-top:1rem;background:linear-gradient(135deg,var(--panel2),var(--panel))}
+.seller p{margin:.2rem 0 .8rem;color:var(--mute);font-size:.85rem}
+.sechead{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.sechead h2{margin:0;font-size:2rem;font-style:italic;border-left:5px solid var(--pri);padding-left:.7rem;transform:skewX(-4deg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;transition:.2s}
+.card:hover{border-color:var(--pri2);transform:translateY(-3px);box-shadow:0 6px 22px #7a2cf544}
+.art{height:130px;position:relative;display:grid;place-items:center}
+.art svg{width:68px;height:68px;filter:drop-shadow(0 0 10px #0008)}
+.off{position:absolute;top:8px;right:8px;background:var(--pri);color:#fff;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:5px}
+.info{padding:.8rem;display:flex;flex-direction:column;gap:.3rem;flex:1}
+.info b{font-size:1rem}.rar{font-size:.8rem;color:var(--mute)}
+.price{font-weight:700;font-size:1.1rem}.price s{color:var(--mute);font-weight:400;font-size:.85rem;margin-left:.4rem}
+.info .btn{margin-top:auto;width:100%}
+.empty{grid-column:1/-1;padding:2rem;text-align:center;color:var(--mute)}
+.cart li{display:flex;gap:.6rem;align-items:center;padding:.5rem 0;font-size:.85rem;list-style:none}
+.cart ul{margin:0;padding:0}.cart .th{width:38px;height:38px;border-radius:6px;flex:none}
+.cart .n{flex:1}.cart .x{background:none;border:0;color:var(--mute);font-size:1.1rem}.cart .x:hover{color:var(--err)}
+.tot{display:flex;justify-content:space-between;font-size:1.2rem;font-weight:700;border-top:1px solid var(--line);padding-top:.8rem;margin:.6rem 0}
+.cart .btn{width:100%}
+.promo{margin:0 1.5rem 1.5rem;border:1px solid var(--line);border-radius:10px;padding:2rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;background:linear-gradient(100deg,#2a0f5a,#120a2a)}
+.promo h2{font-size:2.2rem;font-style:italic;margin:0;color:#fff}.promo p{margin:.2rem 0 0;color:#d9cff5}
+footer{text-align:center;padding:1.5rem;color:var(--mute);font-size:.85rem;border-top:1px solid var(--line)}
+footer button{background:none;border:0;color:var(--pri2);text-decoration:underline;padding:0 .4rem}
+.modal{position:fixed;inset:0;z-index:50;background:#000a;display:none;place-items:center;padding:1rem;backdrop-filter:blur(3px)}
+.modal.open{display:grid}
+.dlg{background:var(--panel);border:1px solid var(--pri);border-radius:14px;padding:1.6rem;width:min(460px,100%);max-height:90vh;overflow:auto;position:relative;box-shadow:0 0 40px #7a2cf566}
+.dlg h2{margin:0 0 .3rem;font-size:1.8rem}.dlg>p{color:var(--mute);margin:0 0 1rem}
+.close{position:absolute;right:.8rem;top:.6rem;background:none;border:0;font-size:1.6rem;color:var(--mute)}
+label{display:block;font-size:.85rem;font-weight:600;margin:.7rem 0 .25rem}
+input,select,textarea{width:100%;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:.6rem .7rem;font:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri2)}
+.err{color:var(--err);font-size:.8rem;min-height:1em;margin-top:.2rem}
+.tabs{display:flex;gap:.4rem;margin-bottom:.6rem}.tabs button{flex:1;background:var(--panel2);border:0;padding:.5rem;border-radius:8px;font-weight:600}.tabs button.on{background:var(--pri);color:#fff}
+.dlg .btn{width:100%;margin-top:1rem}
+details{border-top:1px solid var(--line);padding:.6rem 0}summary{cursor:pointer;font-weight:600}details p{color:var(--mute);margin:.4rem 0 0;font-size:.9rem}
+.big{font-size:3rem;text-align:center}.center{text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));transform:translate(-50%,40px);background:var(--pri);color:#fff;padding:.7rem 1.2rem;border-radius:10px;opacity:0;transition:.25s;z-index:60;pointer-events:none;font-weight:600}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1050px){main{grid-template-columns:1fr 1fr}.cats-col{grid-column:1/-1}.cats{display:flex;flex-wrap:wrap}.cats button{width:auto;border:1px solid var(--line);border-radius:8px;margin:.2rem;padding:.4rem .8rem}.cats button span{display:none}.cartcol{grid-column:1/-1}}
+@media(max-width:700px){main{grid-template-columns:1fr}.stamp{display:none}header{padding:.6rem 1rem}.sp{display:none}.search{order:5;flex:1 1 100%}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="#home" data-go="home"><svg width="38" height="38" viewBox="0 0 40 40"><path d="M20 3 4 37h8l3-8h10l3 8h8L20 3Zm0 14 4 8h-8l4-8Z" fill="#9b5cff"/></svg><div>APEX<span>HUNTERS</span></div></a>
+  <nav aria-label="Main">
+    <button class="on" data-go="home">Home</button>
+    <button data-go="store">Full Store <span class="soon">SOON</span></button>
+    <button data-go="sell">Sell Items</button>
+    <button data-go="support">Support</button>
+  </nav>
+  <div class="sp"></div>
+  <form class="search" id="searchForm" role="search"><input id="q" type="search" placeholder="Search for items, skins, or packs…" aria-label="Search"><button aria-label="Search">🔍</button></form>
+  <button class="btn ghost cartbtn" id="cartTop" aria-label="Cart">🛒 Cart <span class="badge" id="badge">0</span></button>
+  <span id="authArea"><button class="btn ghost" data-go="login">Login</button> <button class="btn" data-go="signup">Sign Up</button></span>
+</header>
+
+<section class="hero">
+  <div class="stamp">CHEAPER<br>THAN IN-GAME<br>PRICES!</div>
+  <h1>APEX<br><em>HUNTERS</em></h1>
+  <div class="tag">Buy. Sell. <b>Save.</b></div>
+  <p>Get your favorite Apex Legends items, skins, and packs for less — only at Apex Hunters.</p>
+  <div><button class="btn" data-go="store">Browse Marketplace →</button></div>
+</section>
+
+<section class="perks" aria-label="Benefits">
+  <div class="perk"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg><div><b>Instant Delivery</b><small>Get your items fast!</small></div></div>
+  <div class="perk"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Zm-1.5 14L7 12.5l1.4-1.4 2.1 2.1 5-5L17 9.6 10.5 16Z"/></svg><div><b>Secure Payments</b><small>Shop with confidence.</small></div></div>
+  <div class="perk"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M3 12 12 3h8v8l-9 9-8-8Zm13-5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/></svg><div><b>Best Prices</b><small>Save more, play more.</small></div></div>
+  <div class="perk"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a8 8 0 0 0-8 8v6a3 3 0 0 0 3 3h2v-8H6v-1a6 6 0 1 1 12 0v1h-3v8h4v1h-6v2h6a3 3 0 0 0 3-3v-9a8 8 0 0 0-8-8Z"/></svg><div><b>24/7 Support</b><small>We’re here to help.</small></div></div>
+</section>
+
+<main id="home">
+  <aside class="cats-col">
+    <div class="box"><h3>Shop Categories</h3><div class="cats" id="cats"></div></div>
+    <div class="box seller"><h3>👑 Become a Seller!</h3><p>List your items and start making credits today!</p><button class="btn" data-go="sell">Start Selling →</button></div>
+  </aside>
+  <section aria-live="polite">
+    <div class="sechead"><h2 id="secTitle">Featured Items</h2><button class="btn ghost" data-go="store">View All →</button></div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <aside class="cartcol">
+    <div class="box cart"><h3>🛒 Your Cart</h3><ul id="cartList"></ul><div class="tot"><span>Total:</span><span id="total">$0.00</span></div><button class="btn" id="checkout">Checkout →</button></div>
+  </aside>
+</main>
+
+<section class="promo"><div><h2>THE BEST DEALS IN THE OUTLANDS</h2><p>Join thousands of players who shop at Apex Hunters!</p></div><button class="btn" data-go="store">Shop Now →</button></section>
+<footer>© 2026 Apex Hunters · Not affiliated with EA or Respawn. <button data-go="support">Support</button><button data-go="login">Login</button></footer>
+
+<div class="modal" id="m-login" role="dialog" aria-modal="true" aria-labelledby="lt"><div class="dlg">
+  <button class="close" data-close aria-label="Close">×</button>
+  <h2 id="lt">Welcome back, Hunter</h2><p>Log in or create an account to buy and sell.</p>
+  <div class="tabs"><button class="on" data-tab="login">Login</button><button data-tab="signup">Sign Up</button></div>
+  <form id="authForm" novalidate>
+    <div id="nameWrap" hidden><label for="aName">Hunter name</label><input id="aName" autocomplete="username"></div>
+    <label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email">
+    <label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password">
+    <div class="err" id="authErr"></div>
+    <button class="btn" id="authSubmit">Login</button>
+  </form>
+</div></div>
+
+<div class="modal" id="m-support" role="dialog" aria-modal="true" aria-labelledby="st"><div class="dlg">
+  <button class="close" data-close aria-label="Close">×</button>
+  <h2 id="st">Support</h2><p>Our team is online 24/7. Check the quick answers or send us a message.</p>
+  <details><summary>How fast is delivery?</summary><p>Most orders are delivered to your linked game account within minutes.</p></details>
+  <details><summary>How do refunds work?</summary><p>Undelivered or defective items can be refunded to your original payment method or wallet.</p></details>
+  <details><summary>How do I sell an item?</summary><p>Create an account, link your game ID, then use Sell Items to post a listing.</p></details>
+  <form id="supForm" novalidate>
+    <label for="sTopic">Topic</label><select id="sTopic"><option>Order issue</option><option>Account / login</option><option>Selling help</option><option>Other</option></select>
+    <label for="sEmail">Your email</label><input id="sEmail" type="email">
+    <label for="sMsg">Message</label><textarea id="sMsg" rows="4"></textarea>
+    <div class="err" id="supErr"></div>
+    <button class="btn">Send message</button>
+  </form>
+</div></div>
+
+<div class="modal" id="m-store" role="dialog" aria-modal="true" aria-labelledby="ct"><div class="dlg center">
+  <button class="close" data-close aria-label="Close">×</button>
+  <div class="big">🚧</div><h2 id="ct">Full Store: Coming Soon</h2>
+  <p>We’re stocking the shelves. The full store and marketplace are on the way. Leave your email and we’ll tell you the moment the doors open.</p>
+  <form id="soonForm" novalidate><input id="soonEmail" type="email" placeholder="you@example.com" aria-label="Email"><div class="err" id="soonErr"></div><button class="btn">Notify me</button></form>
+</div></div>
+
+<div class="modal" id="m-sell" role="dialog" aria-modal="true" aria-labelledby="slt"><div class="dlg center">
+  <button class="close" data-close aria-label="Close">×</button>
+  <div class="big">👑</div><h2 id="slt">Become a Seller</h2>
+  <p>Log in, link your game ID, and list your items. Selling opens together with the full store.</p>
+  <button class="btn" data-go="login">Login to get started</button>
+</div></div>
+
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+var P=[
+{id:1,n:"Voidwalker Skin",r:"Legendary Skin",c:"Skins",p:12.99,o:19.99,g:["#b3122e","#2b0a3f"]},
+{id:2,n:"Celestial Surge R-301",r:"Epic Skin",c:"Items",p:8.99,o:14.99,g:["#3a6bff","#7a1fa8"]},
+{id:3,n:"10 Apex Packs",r:"Rare Pack",c:"Packs",p:24.99,o:39.99,g:["#1b3fb0","#e07b1a"]},
+{id:4,n:"Hazardous Hunter",r:"Epic Skin",c:"Skins",p:10.99,o:16.99,g:["#c9b81a","#2a3a1a"]},
+{id:5,n:"Hunter Starter Bundle",r:"Epic Bundle",c:"Bundles",p:19.99,o:34.99,g:["#7a2cf5","#1a0f3a"]},
+{id:6,n:"1,000 Apex Coins",r:"Currency",c:"Apex Coins",p:7.99,o:10.99,g:["#c27a12","#3a1f0a"]},
+{id:7,n:"Phantom Banner Frame",r:"Rare Item",c:"Items",p:3.99,o:5.99,g:["#12a3b3","#10203a"]},
+{id:8,n:"Outlands Legend Bundle",r:"Legendary Bundle",c:"Bundles",p:29.99,o:49.99,g:["#d63b8a","#241047"]}];
+var CATS=["Featured","Skins","Items","Packs","Bundles","Apex Coins"];
+var cart=[1,3],cat="Featured",query="",authMode="login",user=null;
+var $=function(s,e){return (e||document).querySelector(s)},$$=function(s){return [].slice.call(document.querySelectorAll(s))};
+var money=function(n){return "$"+n.toFixed(2)};
+function art(p){return '<div class="art" style="background:linear-gradient(145deg,'+p.g[0]+','+p.g[1]+')"><span class="off">-'+Math.round((1-p.p/p.o)*100)+'%</span><svg viewBox="0 0 40 40"><path d="M20 3 4 37h8l3-8h10l3 8h8L20 3Zm0 14 4 8h-8l4-8Z" fill="#fff" fill-opacity=".85"/></svg></div>'}
+function toast(t){var e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove("show")},2200)}
+function renderCats(){$("#cats").innerHTML=CATS.map(function(c){return '<button class="'+(c===cat?"on":"")+'" data-cat="'+c+'">'+c+' <span>›</span></button>'}).join("")}
+function renderGrid(){
+  var list=P.filter(function(p){return (cat==="Featured"?p.id<=4||query:p.c===cat)&&(!query||(p.n+p.r+p.c).toLowerCase().indexOf(query)>-1)});
+  if(cat==="Featured"&&query)list=P.filter(function(p){return (p.n+p.r+p.c).toLowerCase().indexOf(query)>-1});
+  $("#secTitle").textContent=query?"Results for “"+query+"”":(cat==="Featured"?"Featured Items":cat);
+  $("#grid").innerHTML=list.length?list.map(function(p){return '<article class="card">'+art(p)+'<div class="info"><b>'+p.n+'</b><span class="rar">'+p.r+'</span><div class="price">'+money(p.p)+'<s>'+money(p.o)+'</s></div><button class="btn" data-add="'+p.id+'">🛒 Add to Cart</button></div></article>'}).join(""):'<div class="empty">No items found. Try another search or category.</div>'}
+function renderCart(){
+  var t=0;$("#cartList").innerHTML=cart.length?cart.map(function(id,i){var p=P.filter(function(x){return x.id===id})[0];t+=p.p;return '<li><div class="th" style="background:linear-gradient(145deg,'+p.g[0]+','+p.g[1]+')"></div><span class="n">'+p.n+'</span><b>'+money(p.p)+'</b><button class="x" data-rm="'+i+'" aria-label="Remove '+p.n+'">×</button></li>'}).join(""):'<li style="color:var(--mute)">Your cart is empty.</li>';
+  $("#total").textContent=money(t);$("#badge").textContent=cart.length}
+function open(id){$$(".modal").forEach(function(m){m.classList.remove("open")});if(id){$("#m-"+id).classList.add("open");var f=$("#m-"+id+" input,#m-"+id+" button.btn");if(f)setTimeout(function(){f.focus()},30)}}
+function setTab(m){authMode=m;$$(".tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===m)});$("#nameWrap").hidden=m!=="signup";$("#authSubmit").textContent=m==="signup"?"Create account":"Login";$("#lt").textContent=m==="signup"?"Join the Hunt":"Welcome back, Hunter";$("#authErr").textContent=""}
+function go(w){
+  if(w==="store")open("store");else if(w==="support")open("support");else if(w==="sell")open("sell");
+  else if(w==="login"||w==="signup"){setTab(w);open("login")}
+  else{open();window.scrollTo({top:0,behavior:"smooth"})}
+  $$("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.go===(w==="home"?"home":w))})}
+var okMail=function(v){return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)};
+document.addEventListener("click",function(e){
+  var t=e.target.closest("[data-go],[data-add],[data-rm],[data-cat],[data-close],[data-tab]");
+  if(e.target.classList.contains("modal")){open();return}
+  if(!t)return;
+  if(t.dataset.go){e.preventDefault();go(t.dataset.go)}
+  else if(t.dataset.add){cart.push(+t.dataset.add);renderCart();toast("Added to cart")}
+  else if(t.dataset.rm!==undefined){cart.splice(+t.dataset.rm,1);renderCart()}
+  else if(t.dataset.cat){cat=t.dataset.cat;query="";$("#q").value="";renderCats();renderGrid()}
+  else if(t.dataset.close!==undefined)open();
+  else if(t.dataset.tab)setTab(t.dataset.tab)});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")open()});
+$("#cartTop").onclick=function(){$(".cartcol").scrollIntoView({behavior:"smooth",block:"center"})};
+$("#checkout").onclick=function(){
+  if(!cart.length)return toast("Your cart is empty");
+  if(!user){toast("Please log in to check out");go("login");return}
+  toast("Demo checkout: order placed!");cart=[];renderCart()};
+$("#searchForm").onsubmit=function(e){e.preventDefault();query=$("#q").value.trim().toLowerCase();cat="Featured";renderCats();renderGrid();$("#grid").scrollIntoView({behavior:"smooth",block:"start"})};
+$("#q").oninput=function(){query=this.value.trim().toLowerCase();renderGrid()};
+$("#authForm").onsubmit=function(e){e.preventDefault();
+  var em=$("#aEmail").value.trim(),pw=$("#aPass").value,nm=$("#aName").value.trim(),er=$("#authErr");
+  if(authMode==="signup"&&nm.length<3)return er.textContent="Hunter name needs at least 3 characters.";
+  if(!okMail(em))return er.textContent="Please enter a valid email address.";
+  if(pw.length<8)return er.textContent="Password must be at least 8 characters.";
+  user=authMode==="signup"?nm:em.split("@")[0];
+  $("#authArea").innerHTML='<span style="font-weight:600;margin-right:.5rem">👤 '+user.replace(/[<>&"]/g,"")+'</span><button class="btn ghost" id="logout">Logout</button>';
+  $("#logout").onclick=function(){user=null;$("#authArea").innerHTML='<button class="btn ghost" data-go="login">Login</button> <button class="btn" data-go="signup">Sign Up</button>';toast("Logged out")};
+  open();this.reset();toast("Welcome, "+user+"!")};
+$("#supForm").onsubmit=function(e){e.preventDefault();var er=$("#supErr");
+  if(!okMail($("#sEmail").value.trim()))return er.textContent="Please enter a valid email so we can reply.";
+  if($("#sMsg").value.trim().length<10)return er.textContent="Please describe your issue (at least 10 characters).";
+  er.textContent="";open();this.reset();toast("Message sent. We’ll reply within 24 hours.")};
+$("#soonForm").onsubmit=function(e){e.preventDefault();
+  if(!okMail($("#soonEmail").value.trim()))return $("#soonErr").textContent="Please enter a valid email.";
+  $("#soonErr").textContent="";open();this.reset();toast("You’re on the list!")};
+renderCats();renderGrid();renderCart();
+})();
+</script>
+</body>
+</html>
